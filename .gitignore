@@ -1,8 +1,16 @@
 # dependencies - anyone can rebuild these with "npm install"
 node_modules/
 
+# test coverage
+coverage/
+
 # secrets - never commit real passwords
 .env
+
+# uploaded files, except directory placeholders
+uploads/**/*
+!uploads/**/
+!uploads/**/.gitkeep
 
 # editor and OS noise
 .vscode/

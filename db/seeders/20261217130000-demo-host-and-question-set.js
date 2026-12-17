@@ -4,6 +4,13 @@ module.exports = {
     async up(queryInterface) {
         const db = queryInterface.sequelize;
 
+        await queryInterface.bulkInsert('users', [
+            { school_id: '20990001', full_name: 'Demo Player One', email: 'demo.player.one@example.test', role: 'player' },
+            { school_id: '20990002', full_name: 'Demo Player Two', email: 'demo.player.two@example.test', role: 'player' },
+            { school_id: '20990003', full_name: 'Demo Player Three', email: 'demo.player.three@example.test', role: 'player' },
+            { school_id: '20990004', full_name: 'Demo Player Four', email: 'demo.player.four@example.test', role: 'player' },
+        ]);
+
         await queryInterface.bulkInsert('hosts', [{
             username: '2099-demo-host',
             password_hash: 'demo-only-not-a-real-password',
@@ -80,5 +87,8 @@ module.exports = {
         for (const host of hosts) {
             await queryInterface.bulkDelete('hosts', { id: host.id }, {});
         }
+        await queryInterface.bulkDelete('users', {
+            school_id: ['20990001', '20990002', '20990003', '20990004'],
+        }, {});
     },
 };

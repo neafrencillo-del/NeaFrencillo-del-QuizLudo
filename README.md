@@ -60,11 +60,13 @@ Base URL: `http://localhost:3001/api/v1`
 
 ## What "completed" means in my game
 
-[One or two sentences: when does a player count as having completed a game? For example: "A player completed the game when they answered every question, even if some answers were wrong or timed out."]
+A player completed a game when they submitted an answer to every question in
+that session's question set, whether those answers were right or wrong.
 
 ## Tables
 
 - `hosts`
+- `users`
 - `question_sets`
 - `questions`
 - `sessions`
@@ -73,10 +75,9 @@ Base URL: `http://localhost:3001/api/v1`
 
 ## Demo seed data
 
-`npm run db:seed` inserts fictional rows for every table, including a closed game
-with three players who answered every question and one player who left early.
-The schema has no `ended_at` column, so the demo end time is included in the
-closed session's `last_event` JSON.
+`npm run db:seed` inserts fictional rows for every table, including player
+accounts and a closed game with three players who answered every question and
+one player who left early. The demo school IDs use the `2099` prefix.
 
 ## Database scripts
 

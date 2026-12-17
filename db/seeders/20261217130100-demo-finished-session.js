@@ -12,6 +12,16 @@ module.exports = {
         if (hosts.length !== 1 || sets.length !== 1) {
             throw new Error('The demo host and question set must be seeded first.');
         }
+        const [users] = await db.query(
+            `SELECT user_id, school_id
+               FROM users
+              WHERE school_id IN (:schoolIds)`,
+            { replacements: { schoolIds: ['20990001', '20990002', '20990003', '20990004'] } }
+        );
+        if (users.length !== 4) {
+            throw new Error('Expected all four demo users before creating the session players.');
+        }
+        const userBySchoolId = new Map(users.map((user) => [user.school_id, user.user_id]));
 
         const startedAt = new Date('2026-12-17T12:10:00.000Z');
         const endedAt = new Date('2026-12-17T12:14:00.000Z');
@@ -23,6 +33,8 @@ module.exports = {
             host_id: hosts[0].id,
             question_set_id: sets[0].id,
             status: 'CLOSED',
+            started_at: startedAt,
+            ended_at: endedAt,
             current_question_index: 4,
             q_started_at: startedAt.getTime() / 1000,
             roll_pending: 0,
@@ -42,10 +54,10 @@ module.exports = {
         const sessionId = sessions[0].id;
 
         await queryInterface.bulkInsert('session_players', [
-            { session_id: sessionId, nickname: 'Comet', color: 'blue', score: 4, token_1_pos: 28, token_2_pos: 20, is_bot: 0, last_seen: endedAtSeconds, joined_at: startedAt },
-            { session_id: sessionId, nickname: 'Nova', color: 'red', score: 3, token_1_pos: 24, token_2_pos: 12, is_bot: 0, last_seen: endedAtSeconds, joined_at: startedAt },
-            { session_id: sessionId, nickname: 'Orbit', color: 'green', score: 3, token_1_pos: 21, token_2_pos: 14, is_bot: 0, last_seen: endedAtSeconds, joined_at: startedAt },
-            { session_id: sessionId, nickname: 'Early Exit', color: 'yellow', score: 1, token_1_pos: 7, token_2_pos: 2, is_bot: 0, last_seen: endedAtSeconds, joined_at: startedAt },
+            { session_id: sessionId, user_id: userBySchoolId.get('20990001'), nickname: 'Comet', color: 'blue', score: 4, token_1_pos: 28, token_2_pos: 20, is_bot: 0, last_seen: endedAtSeconds, joined_at: startedAt },
+            { session_id: sessionId, user_id: userBySchoolId.get('20990002'), nickname: 'Nova', color: 'red', score: 3, token_1_pos: 24, token_2_pos: 12, is_bot: 0, last_seen: endedAtSeconds, joined_at: startedAt },
+            { session_id: sessionId, user_id: userBySchoolId.get('20990003'), nickname: 'Orbit', color: 'green', score: 3, token_1_pos: 21, token_2_pos: 14, is_bot: 0, last_seen: endedAtSeconds, joined_at: startedAt },
+            { session_id: sessionId, user_id: userBySchoolId.get('20990004'), nickname: 'Early Exit', color: 'yellow', score: 1, token_1_pos: 7, token_2_pos: 2, is_bot: 0, last_seen: endedAtSeconds, joined_at: startedAt },
         ]);
 
         const [players] = await db.query(

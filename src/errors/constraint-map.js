@@ -5,6 +5,16 @@
 //
 // A constraint that is not listed here still answers 409, with the code CONFLICT.
 module.exports = {
+  uq_users_school_id: {
+    status: 409,
+    code: 'SCHOOL_ID_TAKEN',
+    message: 'That school ID is already registered.',
+  },
+  uq_users_email: {
+    status: 409,
+    code: 'EMAIL_TAKEN',
+    message: 'That email address is already registered.',
+  },
   uq_session_players_session_nickname: {
     status: 409,
     code: 'NICKNAME_TAKEN',

@@ -8,6 +8,7 @@ module.exports = (sequelize, DataTypes) =>
       title: { type: DataTypes.TEXT, allowNull: true },
       category: { type: DataTypes.TEXT, allowNull: true },
       description: { type: DataTypes.TEXT, allowNull: true },
+      cover_url: { type: DataTypes.TEXT, allowNull: true },
       created_at: { type: DataTypes.DATE, allowNull: true },
     },
     { tableName: 'question_sets', timestamps: true, createdAt: 'created_at', updatedAt: false }

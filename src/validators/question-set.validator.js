@@ -1,4 +1,15 @@
-const { body, param } = require('express-validator');
+const { body, param, query } = require('express-validator');
+const { pageRules, sortRules } = require('./list.validator');
+
+const listRules = [
+  ...pageRules,
+  ...sortRules(['id', 'title', 'category', 'created_at']),
+  query('q').optional().isString().withMessage('q must be text.').bail().trim(),
+];
+
+const includeRules = [
+  query('include').optional().isIn(['questions']).withMessage('include must be questions.'),
+];
 
 const idParam = param('id')
   .isInt({ min: 1 })
@@ -54,4 +65,4 @@ const updateRules = [
   optionalText('description'),
 ];
 
-module.exports = { idParam, createRules, updateRules };
+module.exports = { idParam, listRules, includeRules, createRules, updateRules };

@@ -1,0 +1,321 @@
+{
+  "info": {
+    "_postman_id": "30e654b8-7301-4f13-a369-1b199ce4f101",
+    "name": "Quiz-Ludo API - Week 11 Module 2",
+    "description": "Session lifecycle and account-based join/rejoin checks.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Find the seeded question set",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-Demo-User", "value": "{{host}}" }],
+        "url": "{{baseUrl}}/question-sets"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Question-set list returns 200', function () { pm.response.to.have.status(200); });",
+            "var questionSet = pm.response.json().find(function (item) { return item.title === 'Demo General Knowledge'; });",
+            "pm.test('Demo question set is present', function () { pm.expect(questionSet).to.exist; });",
+            "if (questionSet) pm.collectionVariables.set('setId', String(questionSet.id));"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "2. Create a session - host",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Demo-User", "value": "{{host}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question_set_id\": {{setId}}\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/sessions"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Session is created with 201', function () { pm.response.to.have.status(201); });",
+            "var session = pm.response.json();",
+            "pm.test('Code is six digits and starts 1-9', function () { pm.expect(session.code).to.match(/^[1-9][0-9]{5}$/); });",
+            "pm.test('Session starts in LOBBY', function () { pm.expect(session.status).to.eql('LOBBY'); });",
+            "pm.collectionVariables.set('sessionCode', session.code);"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "3. Read session by its code",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/sessions/{{sessionCode}}"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Session lookup returns 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('Code matches the created session', function () { pm.expect(pm.response.json().code).to.eql(pm.collectionVariables.get('sessionCode')); });"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "4. Join - player one",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Demo-User", "value": "{{player}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nickname\": \"Comet\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/sessions/{{sessionCode}}/players"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('New seat returns 201', function () { pm.response.to.have.status(201); });",
+            "pm.test('New seat is not a rejoin', function () { pm.expect(pm.response.json().rejoined).to.eql(false); });",
+            "pm.collectionVariables.set('playerId', String(pm.response.json().player_id));"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "5. Rejoin - same account and request",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Demo-User", "value": "{{player}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nickname\": \"Comet\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/sessions/{{sessionCode}}/players"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Rejoin returns 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('Same seat and score are returned', function () {",
+            "  var player = pm.response.json();",
+            "  pm.expect(String(player.player_id)).to.eql(pm.collectionVariables.get('playerId'));",
+            "  pm.expect(player.rejoined).to.eql(true);",
+            "});"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "6. Other host cannot start this session",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Demo-User", "value": "{{otherHost}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"RUNNING\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/sessions/{{sessionCode}}"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Other host is forbidden', function () { pm.response.to.have.status(403); });",
+            "pm.test('Error code is FORBIDDEN', function () { pm.expect(pm.response.json().error.code).to.eql('FORBIDDEN'); });"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "7. Host starts the game",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Demo-User", "value": "{{host}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"RUNNING\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/sessions/{{sessionCode}}"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Start returns 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('Status is RUNNING', function () { pm.expect(pm.response.json().status).to.eql('RUNNING'); });"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "8. New account cannot join after start",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Demo-User", "value": "{{playerTwo}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nickname\": \"Nova\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/sessions/{{sessionCode}}/players"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('New join is rejected with 409', function () { pm.response.to.have.status(409); });",
+            "pm.test('Error code is SESSION_NOT_JOINABLE', function () { pm.expect(pm.response.json().error.code).to.eql('SESSION_NOT_JOINABLE'); });"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "9. Existing account can rejoin while running",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Demo-User", "value": "{{player}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nickname\": \"Comet\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/sessions/{{sessionCode}}/players"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Existing player rejoin returns 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('Existing player keeps the same id', function () { pm.expect(String(pm.response.json().player_id)).to.eql(pm.collectionVariables.get('playerId')); });"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "10. Anyone can list nicknames and scores",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/sessions/{{sessionCode}}/players"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Player list returns 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('Only nickname and score are returned', function () {",
+            "  var player = pm.response.json()[0];",
+            "  pm.expect(player).to.have.keys('nickname', 'score');",
+            "});"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "11. Host closes the game",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Demo-User", "value": "{{host}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"CLOSED\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/sessions/{{sessionCode}}"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Close returns 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('Status is CLOSED', function () { pm.expect(pm.response.json().status).to.eql('CLOSED'); });"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "12. Closed game cannot reopen",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Demo-User", "value": "{{host}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"RUNNING\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/sessions/{{sessionCode}}"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Invalid transition returns 409', function () { pm.response.to.have.status(409); });",
+            "pm.test('Error code is INVALID_STATUS_CHANGE', function () { pm.expect(pm.response.json().error.code).to.eql('INVALID_STATUS_CHANGE'); });"
+          ]
+        }
+      }]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001/api/v1" },
+    { "key": "host", "value": "20990005" },
+    { "key": "otherHost", "value": "20990006" },
+    { "key": "player", "value": "20990001" },
+    { "key": "playerTwo", "value": "20990002" },
+    { "key": "setId", "value": "" },
+    { "key": "sessionCode", "value": "" },
+    { "key": "playerId", "value": "" }
+  ]
+}

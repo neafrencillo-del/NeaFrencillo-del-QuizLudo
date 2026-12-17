@@ -27,6 +27,16 @@ behavior remain outside these gameplay endpoints.
 
 **Tagline:** Think Fast, Answer Right, Roll the Dice, and Race to Victory!
 
+## SE1 portfolio
+
+- [Technical specification](docs/technical-spec.md)
+- [Data dictionary](docs/data-dictionary.md) (generate with `npm run docs:dictionary`)
+- [API reference](docs/api-reference.md) (generate with `npm run docs:api`)
+- [User guide](docs/user-guide.md)
+- [SE2 handoff](docs/se2-handoff.md)
+- [Changelog](CHANGELOG.md)
+- [System diagrams](docs/diagrams/)
+
 ## Tech stack
 
 | Layer | Tool |

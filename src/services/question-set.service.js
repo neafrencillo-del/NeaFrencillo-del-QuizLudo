@@ -31,9 +31,14 @@ async function get(id, user) {
   return questionSet;
 }
 
-function create(data, user) {
+async function create(data, user) {
+  const host = await questionSetRepository.findHostByUserId(user.user_id);
+  if (!host && !isAdmin(user)) {
+    throw forbidden('Your account is not linked to a host profile.');
+  }
   return questionSetRepository.create({
     ...data,
+    host_id: host ? host.id : null,
     owner_user_id: user.user_id,
   });
 }

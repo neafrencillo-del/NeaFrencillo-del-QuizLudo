@@ -21,6 +21,8 @@ const Answer = require('./answer')(sequelize, DataTypes);
 
 Host.hasMany(QuestionSet, { foreignKey: 'host_id' });
 QuestionSet.belongsTo(Host, { foreignKey: 'host_id' });
+User.hasOne(Host, { as: 'hostProfile', foreignKey: 'user_id' });
+Host.belongsTo(User, { as: 'user', foreignKey: 'user_id' });
 User.hasMany(QuestionSet, { as: 'ownedQuestionSets', foreignKey: 'owner_user_id' });
 QuestionSet.belongsTo(User, { as: 'owner', foreignKey: 'owner_user_id' });
 Host.hasMany(Session, { foreignKey: 'host_id' });

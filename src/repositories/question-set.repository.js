@@ -1,4 +1,4 @@
-const { QuestionSet } = require('../models');
+const { Host, QuestionSet } = require('../models');
 
 function findAll() {
   return QuestionSet.findAll({ order: [['id', 'ASC']] });
@@ -27,4 +27,8 @@ function remove(questionSet) {
   return questionSet.destroy();
 }
 
-module.exports = { findAll, findAllByOwner, findById, create, update, remove };
+function findHostByUserId(userId) {
+  return Host.findOne({ where: { user_id: userId } });
+}
+
+module.exports = { findAll, findAllByOwner, findById, create, update, remove, findHostByUserId };

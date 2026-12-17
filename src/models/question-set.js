@@ -4,6 +4,7 @@ module.exports = (sequelize, DataTypes) =>
     {
       id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
       host_id: { type: DataTypes.INTEGER, allowNull: true },
+      owner_user_id: { type: DataTypes.INTEGER, allowNull: true },
       title: { type: DataTypes.TEXT, allowNull: true },
       category: { type: DataTypes.TEXT, allowNull: true },
       description: { type: DataTypes.TEXT, allowNull: true },

@@ -24,22 +24,39 @@ function oldDescriptions() {
   return found;
 }
 
+function oldTableDescriptions() {
+  if (!fs.existsSync(OUT)) return {};
+  const found = {};
+  let table = null;
+  for (const line of fs.readFileSync(OUT, 'utf8').split('\n')) {
+    const heading = line.match(/^### `(\w+)`/);
+    if (heading) table = heading[1];
+    const description = line.match(/^Table description: (.+)$/);
+    if (table && description) found[table] = description[1];
+  }
+  return found;
+}
+
 async function main() {
   const keep = oldDescriptions();
+  const keepTables = oldTableDescriptions();
+  const now = new Date();
+  const generatedOn = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const tables = (await q(`SELECT tablename AS name FROM pg_tables WHERE schemaname = 'public'
     AND tablename NOT IN ('SequelizeMeta', 'SequelizeData') ORDER BY tablename`)).map((t) => t.name);
-  const lines = ['# Data dictionary', '', `Generated from the database by \`npm run docs:dictionary\` on ${new Date().toISOString().slice(0, 10)}, then described by hand.`, ''];
+  const lines = ['# Data dictionary', '', `Generated from the database by \`npm run docs:dictionary\` on ${generatedOn}, then described by hand.`, ''];
   for (const table of tables) {
     const cols = await q(`SELECT column_name, data_type, character_maximum_length AS len, is_nullable, column_default
       FROM information_schema.columns WHERE table_schema = 'public' AND table_name = '${table}' ORDER BY ordinal_position`);
     const cons = await q(`SELECT c.conname, c.contype, pg_get_constraintdef(c.oid) AS def, a.attname AS col
       FROM pg_constraint c JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY (c.conkey)
       WHERE c.conrelid = '${table}'::regclass`);
-    lines.push(`### \`${table}\``, '', '| Column | Type | Null | Default | Keys and rules | Description |', '|---|---|---|---|---|---|');
+    lines.push(`### \`${table}\``, '', `Table description: ${keepTables[table] || '[Your table description]'}`, '', '| Column | Type | Null | Default | Keys and rules | Description |', '|---|---|---|---|---|---|');
     for (const col of cols) {
       const type = col.len ? `${col.data_type}(${col.len})` : col.data_type;
       const rules = cons.filter((c) => c.col === col.column_name)
         .map((c) => ({ p: 'PK', f: `FK ${c.def.replace(/^FOREIGN KEY \(\w+\) /, '')}`, u: `UNIQUE (${c.conname})`, c: `CHECK (${c.conname})` }[c.contype]))
+        .filter(Boolean)
         .join('; ');
       const description = keep[`${table}.${col.column_name}`] || '[Your description]';
       let def = col.column_default || '';

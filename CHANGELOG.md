@@ -1,18 +1,14 @@
 # Changelog
 
-All notable changes, newest first.
+All notable changes, newest first. Versions match `package.json`.
 
-## [x.y.z] (Weeks 15 to 16): [Your summary]
-- [Your change]
+## [1.0.0] (Weeks 10 to 16): SE1 final build
 
-## [x.y.z] (Week 14): [Your summary]
-- [Your change]
-
-## [x.y.z] (Week 13): [Your summary]
-- [Your change]
-
-## [x.y.z] (Week 12): [Your summary]
-- [Your change]
-
-## 1.0.0 (Weeks 10 to 11): foundation
-- [Your change]
+- Delivered account registration and login, roles, host-owned question sets,
+  cover uploads, game sessions, timed answer scoring, leaderboards, and the
+  Library Game Hub results contract.
+- Added PostgreSQL migrations, seed data, request validation, stable API
+  errors, OpenAPI documentation, and a Postman collection.
+- Added automated unit and HTTP tests, deployment configuration, and the SE1
+  technical specification, data dictionary, API reference, user guide, SE2
+  handoff, and system diagrams.

@@ -64,7 +64,12 @@ Base URL: `http://localhost:3001/api/v1`
 
 ## Tables
 
-[List your tables, one line each, in the order of your migrations.]
+- `hosts`
+- `question_sets`
+- `questions`
+- `sessions`
+- `session_players`
+- `answers`
 
 ## Database scripts
 

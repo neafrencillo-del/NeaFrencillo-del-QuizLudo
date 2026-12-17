@@ -28,7 +28,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Host login - save hostToken. Sends POST {{baseUrl}}/auth/login."
           },
           "event": [
             {
@@ -69,7 +70,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Second host login - save otherHostToken. Sends POST {{baseUrl}}/auth/login."
           },
           "event": [
             {
@@ -110,7 +112,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Player login - save playerToken. Sends POST {{baseUrl}}/auth/login."
           },
           "event": [
             {
@@ -154,7 +157,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Second player login - save playerTwoToken. Sends POST {{baseUrl}}/auth/login."
           },
           "event": [
             {
@@ -195,7 +199,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Admin login - save adminToken. Sends POST {{baseUrl}}/auth/login."
           },
           "event": [
             {
@@ -242,7 +247,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "1. Register a player - 201. Sends POST {{baseUrl}}/auth/register."
           },
           "event": [
             {
@@ -281,7 +287,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "2. Duplicate school ID - 409. Sends POST {{baseUrl}}/auth/register."
           },
           "event": [
             {
@@ -315,7 +322,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "3. Duplicate email - 409. Sends POST {{baseUrl}}/auth/register."
           },
           "event": [
             {
@@ -349,7 +357,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "4. A requested ADMIN role is ignored. Sends POST {{baseUrl}}/auth/register."
           },
           "event": [
             {
@@ -383,7 +392,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "5. A password that is too weak - 400. Sends POST {{baseUrl}}/auth/register."
           },
           "event": [
             {
@@ -416,7 +426,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "6. A password without a number - 400. Sends POST {{baseUrl}}/auth/register."
           },
           "event": [
             {
@@ -449,7 +460,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "7. An invalid school ID - 400. Sends POST {{baseUrl}}/auth/register."
           },
           "event": [
             {
@@ -482,7 +494,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "8. An invalid email - 400. Sends POST {{baseUrl}}/auth/register."
           },
           "event": [
             {
@@ -515,7 +528,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "9. Wrong password - 401. Sends POST {{baseUrl}}/auth/login."
           },
           "event": [
             {
@@ -549,7 +563,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "10. Unknown school ID - same 401 body. Sends POST {{baseUrl}}/auth/login."
           },
           "event": [
             {
@@ -569,7 +584,8 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/auth/me"
+            "url": "{{baseUrl}}/auth/me",
+            "description": "11. Account lookup without a token - 401. Sends GET {{baseUrl}}/auth/me."
           },
           "event": [
             {
@@ -593,7 +609,8 @@
                 "value": "Bearer {{tamperedToken}}"
               }
             ],
-            "url": "{{baseUrl}}/auth/me"
+            "url": "{{baseUrl}}/auth/me",
+            "description": "12. A changed token is rejected - 401. Sends GET {{baseUrl}}/auth/me."
           },
           "event": [
             {
@@ -617,7 +634,8 @@
                 "value": "{{player}}"
               }
             ],
-            "url": "{{baseUrl}}/auth/me"
+            "url": "{{baseUrl}}/auth/me",
+            "description": "13. X-Demo-User cannot authenticate - 401. Sends GET {{baseUrl}}/auth/me."
           },
           "event": [
             {
@@ -641,7 +659,8 @@
                 "value": "Bearer {{playerToken}}"
               }
             ],
-            "url": "{{baseUrl}}/users"
+            "url": "{{baseUrl}}/users",
+            "description": "14. A player cannot list users - 403. Sends GET {{baseUrl}}/users."
           },
           "event": [
             {
@@ -665,7 +684,8 @@
                 "value": "Bearer {{adminToken}}"
               }
             ],
-            "url": "{{baseUrl}}/users"
+            "url": "{{baseUrl}}/users",
+            "description": "15. An admin lists users without hashes - 200. Sends GET {{baseUrl}}/users."
           },
           "event": [
             {
@@ -706,7 +726,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "16. An admin promotes another user - 200. Sends PATCH {{baseUrl}}/users/{{registeredUserId}}/role."
           },
           "event": [
             {
@@ -744,7 +765,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "17. An admin cannot change their own role - 409. Sends PATCH {{baseUrl}}/users/{{adminUserId}}/role."
           },
           "event": [
             {
@@ -787,7 +809,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/question-sets"
+            "url": "{{baseUrl}}/question-sets",
+            "description": "1. It works - create as host. Sends POST {{baseUrl}}/question-sets."
           },
           "event": [
             {
@@ -826,7 +849,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/question-sets"
+            "url": "{{baseUrl}}/question-sets",
+            "description": "2. A field is wrong - short title and wrong type. Sends POST {{baseUrl}}/question-sets."
           },
           "event": [
             {
@@ -864,7 +888,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/question-sets"
+            "url": "{{baseUrl}}/question-sets",
+            "description": "3. The body is broken - invalid JSON. Sends POST {{baseUrl}}/question-sets."
           },
           "event": [
             {
@@ -884,7 +909,8 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/question-sets"
+            "url": "{{baseUrl}}/question-sets",
+            "description": "4. Nobody - no demo user. Sends GET {{baseUrl}}/question-sets."
           },
           "event": [
             {
@@ -909,7 +935,8 @@
                 "value": "Bearer {{playerToken}}"
               }
             ],
-            "url": "{{baseUrl}}/question-sets"
+            "url": "{{baseUrl}}/question-sets",
+            "description": "5. The wrong role - player lists sets. Sends GET {{baseUrl}}/question-sets."
           },
           "event": [
             {
@@ -934,7 +961,8 @@
                 "value": "Bearer {{hostToken}}"
               }
             ],
-            "url": "{{baseUrl}}/question-sets"
+            "url": "{{baseUrl}}/question-sets",
+            "description": "6. List - host lists own sets. Sends GET {{baseUrl}}/question-sets."
           },
           "event": [
             {
@@ -962,7 +990,8 @@
                 "value": "Bearer {{hostToken}}"
               }
             ],
-            "url": "{{baseUrl}}/question-sets/{{setId}}"
+            "url": "{{baseUrl}}/question-sets/{{setId}}",
+            "description": "7. Read one - saved set id. Sends GET {{baseUrl}}/question-sets/{{setId}}."
           },
           "event": [
             {
@@ -987,7 +1016,8 @@
                 "value": "Bearer {{hostToken}}"
               }
             ],
-            "url": "{{baseUrl}}/question-sets/999999"
+            "url": "{{baseUrl}}/question-sets/999999",
+            "description": "8. It does not exist. Sends GET {{baseUrl}}/question-sets/999999."
           },
           "event": [
             {
@@ -1012,7 +1042,8 @@
                 "value": "Bearer {{hostToken}}"
               }
             ],
-            "url": "{{baseUrl}}/question-sets/abc"
+            "url": "{{baseUrl}}/question-sets/abc",
+            "description": "9. The id is not a number. Sends GET {{baseUrl}}/question-sets/abc."
           },
           "event": [
             {
@@ -1050,7 +1081,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/question-sets/{{setId}}"
+            "url": "{{baseUrl}}/question-sets/{{setId}}",
+            "description": "10. Update - host changes title. Sends PATCH {{baseUrl}}/question-sets/{{setId}}."
           },
           "event": [
             {
@@ -1088,7 +1120,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/question-sets/{{setId}}"
+            "url": "{{baseUrl}}/question-sets/{{setId}}",
+            "description": "11. Not the owner - other host updates. Sends PATCH {{baseUrl}}/question-sets/{{setId}}."
           },
           "event": [
             {
@@ -1126,7 +1159,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/question-sets/{{setId}}"
+            "url": "{{baseUrl}}/question-sets/{{setId}}",
+            "description": "12. Nothing to change - empty PATCH. Sends PATCH {{baseUrl}}/question-sets/{{setId}}."
           },
           "event": [
             {
@@ -1151,7 +1185,8 @@
                 "value": "Bearer {{hostToken}}"
               }
             ],
-            "url": "{{baseUrl}}/question-sets/{{setId}}"
+            "url": "{{baseUrl}}/question-sets/{{setId}}",
+            "description": "13. Delete - remove created set last. Sends DELETE {{baseUrl}}/question-sets/{{setId}}."
           },
           "event": [
             {
@@ -1183,7 +1218,8 @@
                 "value": "Bearer {{hostToken}}"
               }
             ],
-            "url": "{{baseUrl}}/question-sets?page=1&limit=1&sort=id&order=asc"
+            "url": "{{baseUrl}}/question-sets?page=1&limit=1&sort=id&order=asc",
+            "description": "1. Pagination and allow-listed sorting. Sends GET {{baseUrl}}/question-sets?page=1&limit=1&sort=id&order=asc."
           },
           "event": [
             {
@@ -1208,7 +1244,8 @@
                 "value": "Bearer {{hostToken}}"
               }
             ],
-            "url": "{{baseUrl}}/question-sets?q="
+            "url": "{{baseUrl}}/question-sets?q=",
+            "description": "2. Empty search is valid. Sends GET {{baseUrl}}/question-sets?q=."
           },
           "event": [
             {
@@ -1232,7 +1269,8 @@
                 "value": "Bearer {{hostToken}}"
               }
             ],
-            "url": "{{baseUrl}}/question-sets?sort=title%3Bdrop%20table"
+            "url": "{{baseUrl}}/question-sets?sort=title%3Bdrop%20table",
+            "description": "3. Unsafe sort column is rejected. Sends GET {{baseUrl}}/question-sets?sort=title%3Bdrop%20table."
           },
           "event": [
             {
@@ -1256,7 +1294,8 @@
                 "value": "Bearer {{hostToken}}"
               }
             ],
-            "url": "{{baseUrl}}/question-sets/{{seededSetId}}?include=questions"
+            "url": "{{baseUrl}}/question-sets/{{seededSetId}}?include=questions",
+            "description": "4. Read with included questions. Sends GET {{baseUrl}}/question-sets/{{seededSetId}}?include=questions."
           },
           "event": [
             {
@@ -1293,7 +1332,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/question-sets"
+            "url": "{{baseUrl}}/question-sets",
+            "description": "5. Create a temporary question set. Sends POST {{baseUrl}}/question-sets."
           },
           "event": [
             {
@@ -1318,7 +1358,8 @@
                 "value": "Bearer {{hostToken}}"
               }
             ],
-            "url": "{{baseUrl}}/question-sets/{{bankSetId}}/questions?page=1&limit=1"
+            "url": "{{baseUrl}}/question-sets/{{bankSetId}}/questions?page=1&limit=1",
+            "description": "6. Nested question list is paginated. Sends GET {{baseUrl}}/question-sets/{{bankSetId}}/questions?page=1&limit=1."
           },
           "event": [
             {
@@ -1355,7 +1396,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/question-sets/{{bankSetId}}/questions"
+            "url": "{{baseUrl}}/question-sets/{{bankSetId}}/questions",
+            "description": "7. Create a question; server derives the correct index. Sends POST {{baseUrl}}/question-sets/{{bankSetId}}/questions."
           },
           "event": [
             {
@@ -1393,7 +1435,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/question-sets/{{bankSetId}}/questions"
+            "url": "{{baseUrl}}/question-sets/{{bankSetId}}/questions",
+            "description": "8. Two correct choices are rejected. Sends POST {{baseUrl}}/question-sets/{{bankSetId}}/questions."
           },
           "event": [
             {
@@ -1430,7 +1473,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/question-sets/{{bankSetId}}/questions"
+            "url": "{{baseUrl}}/question-sets/{{bankSetId}}/questions",
+            "description": "9. A player cannot add a question. Sends POST {{baseUrl}}/question-sets/{{bankSetId}}/questions."
           },
           "event": [
             {
@@ -1467,7 +1511,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/question-sets/{{bankSetId}}/questions/{{questionId}}"
+            "url": "{{baseUrl}}/question-sets/{{bankSetId}}/questions/{{questionId}}",
+            "description": "10. Update a nested question. Sends PATCH {{baseUrl}}/question-sets/{{bankSetId}}/questions/{{questionId}}."
           },
           "event": [
             {
@@ -1491,7 +1536,8 @@
                 "value": "Bearer {{hostToken}}"
               }
             ],
-            "url": "{{baseUrl}}/question-sets/{{bankSetId}}/questions/{{questionId}}"
+            "url": "{{baseUrl}}/question-sets/{{bankSetId}}/questions/{{questionId}}",
+            "description": "11. Delete a nested question. Sends DELETE {{baseUrl}}/question-sets/{{bankSetId}}/questions/{{questionId}}."
           },
           "event": [
             {
@@ -1528,7 +1574,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/question-sets/{{seededSetId}}"
+            "url": "{{baseUrl}}/question-sets/{{seededSetId}}",
+            "description": "12. A set used by a game is frozen. Sends PATCH {{baseUrl}}/question-sets/{{seededSetId}}."
           },
           "event": [
             {
@@ -1563,7 +1610,8 @@
                 }
               ]
             },
-            "url": "{{baseUrl}}/question-sets/{{bankSetId}}/cover"
+            "url": "{{baseUrl}}/question-sets/{{bankSetId}}/cover",
+            "description": "13. Upload a PNG cover from postman/fixtures/cover.png. Sends PUT {{baseUrl}}/question-sets/{{bankSetId}}/cover; Postman must use the repository root as its working directory to resolve the relative file path."
           },
           "event": [
             {
@@ -1583,7 +1631,8 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{uploadedCoverUrl}}"
+            "url": "{{uploadedCoverUrl}}",
+            "description": "14. Uploaded cover is publicly served. Sends GET {{uploadedCoverUrl}}."
           },
           "event": [
             {
@@ -1618,7 +1667,8 @@
                 }
               ]
             },
-            "url": "{{baseUrl}}/question-sets/{{bankSetId}}/cover"
+            "url": "{{baseUrl}}/question-sets/{{bankSetId}}/cover",
+            "description": "15. Non-image upload is rejected. Sends PUT {{baseUrl}}/question-sets/{{bankSetId}}/cover."
           },
           "event": [
             {
@@ -1653,7 +1703,8 @@
                 }
               ]
             },
-            "url": "{{baseUrl}}/question-sets/{{bankSetId}}/cover"
+            "url": "{{baseUrl}}/question-sets/{{bankSetId}}/cover",
+            "description": "16. Oversized image upload is rejected. Sends PUT {{baseUrl}}/question-sets/{{bankSetId}}/cover."
           },
           "event": [
             {
@@ -1677,7 +1728,8 @@
                 "value": "Bearer {{hostToken}}"
               }
             ],
-            "url": "{{baseUrl}}/question-sets/{{bankSetId}}"
+            "url": "{{baseUrl}}/question-sets/{{bankSetId}}",
+            "description": "17. Delete the temporary question set. Sends DELETE {{baseUrl}}/question-sets/{{bankSetId}}."
           },
           "event": [
             {
@@ -1706,7 +1758,8 @@
                 "value": "Bearer {{hostToken}}"
               }
             ],
-            "url": "{{baseUrl}}/question-sets"
+            "url": "{{baseUrl}}/question-sets",
+            "description": "Reads the seeded question-set list. This request already sends Authorization: Bearer {{hostToken}}. For a local seeded database, run the \"Log in (run this folder first)\" folder to populate that variable. On Render, use a real HOST or ADMIN token; the demo logins are for local testing only."
           },
           "event": [
             {
@@ -1746,7 +1799,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions"
+            "url": "{{baseUrl}}/sessions",
+            "description": "2. Create a session - host. Sends POST {{baseUrl}}/sessions."
           },
           "event": [
             {
@@ -1769,7 +1823,8 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}",
+            "description": "3. Read session by its code. Sends GET {{baseUrl}}/sessions/{{sessionCode}}."
           },
           "event": [
             {
@@ -1807,7 +1862,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}/players"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/players",
+            "description": "4. Join - player one. Sends POST {{baseUrl}}/sessions/{{sessionCode}}/players."
           },
           "event": [
             {
@@ -1846,7 +1902,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}/players"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/players",
+            "description": "5. Rejoin - same account and request. Sends POST {{baseUrl}}/sessions/{{sessionCode}}/players."
           },
           "event": [
             {
@@ -1888,7 +1945,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}",
+            "description": "6. Other host cannot start this session. Sends PATCH {{baseUrl}}/sessions/{{sessionCode}}."
           },
           "event": [
             {
@@ -1926,7 +1984,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}",
+            "description": "7. Host starts the game. Sends PATCH {{baseUrl}}/sessions/{{sessionCode}}."
           },
           "event": [
             {
@@ -1964,7 +2023,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}/players"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/players",
+            "description": "8. New account cannot join after start. Sends POST {{baseUrl}}/sessions/{{sessionCode}}/players."
           },
           "event": [
             {
@@ -2002,7 +2062,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}/players"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/players",
+            "description": "9. Existing account can rejoin while running. Sends POST {{baseUrl}}/sessions/{{sessionCode}}/players."
           },
           "event": [
             {
@@ -2022,7 +2083,8 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}/players"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/players",
+            "description": "10. Anyone can list nicknames and scores. Sends GET {{baseUrl}}/sessions/{{sessionCode}}/players."
           },
           "event": [
             {
@@ -2063,7 +2125,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}",
+            "description": "11. Host closes the game. Sends PATCH {{baseUrl}}/sessions/{{sessionCode}}."
           },
           "event": [
             {
@@ -2101,7 +2164,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}",
+            "description": "12. Closed game cannot reopen. Sends PATCH {{baseUrl}}/sessions/{{sessionCode}}."
           },
           "event": [
             {
@@ -2131,7 +2195,8 @@
                 "value": "Bearer {{hostToken}}"
               }
             ],
-            "url": "{{baseUrl}}/question-sets"
+            "url": "{{baseUrl}}/question-sets",
+            "description": "1. Find the seeded question set. Sends GET {{baseUrl}}/question-sets."
           },
           "event": [
             {
@@ -2155,7 +2220,8 @@
                 "value": "Bearer {{hostToken}}"
               }
             ],
-            "url": "{{baseUrl}}/question-sets/{{setId}}?include=questions"
+            "url": "{{baseUrl}}/question-sets/{{setId}}?include=questions",
+            "description": "2. Read the ordered demo questions. Sends GET {{baseUrl}}/question-sets/{{setId}}?include=questions."
           },
           "event": [
             {
@@ -2192,7 +2258,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions"
+            "url": "{{baseUrl}}/sessions",
+            "description": "3. Create a lobby. Sends POST {{baseUrl}}/sessions."
           },
           "event": [
             {
@@ -2229,7 +2296,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}/players"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/players",
+            "description": "4. Player one joins. Sends POST {{baseUrl}}/sessions/{{sessionCode}}/players."
           },
           "event": [
             {
@@ -2266,7 +2334,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}/players"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/players",
+            "description": "5. Player two joins. Sends POST {{baseUrl}}/sessions/{{sessionCode}}/players."
           },
           "event": [
             {
@@ -2303,7 +2372,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers",
+            "description": "6. Answer before start is rejected. Sends POST {{baseUrl}}/sessions/{{sessionCode}}/answers."
           },
           "event": [
             {
@@ -2340,7 +2410,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}",
+            "description": "7. Start the game timer. Sends PATCH {{baseUrl}}/sessions/{{sessionCode}}."
           },
           "event": [
             {
@@ -2359,7 +2430,8 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}/question"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/question",
+            "description": "8. Read question one without its answer key. Sends GET {{baseUrl}}/sessions/{{sessionCode}}/question."
           },
           "event": [
             {
@@ -2396,7 +2468,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers",
+            "description": "9. A non-seated account cannot answer. Sends POST {{baseUrl}}/sessions/{{sessionCode}}/answers."
           },
           "event": [
             {
@@ -2433,7 +2506,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers",
+            "description": "10. A future question cannot be answered. Sends POST {{baseUrl}}/sessions/{{sessionCode}}/answers."
           },
           "event": [
             {
@@ -2470,7 +2544,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers",
+            "description": "11. An invalid choice is rejected. Sends POST {{baseUrl}}/sessions/{{sessionCode}}/answers."
           },
           "event": [
             {
@@ -2507,7 +2582,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers",
+            "description": "12. Player one answers question one. Sends POST {{baseUrl}}/sessions/{{sessionCode}}/answers."
           },
           "event": [
             {
@@ -2544,7 +2620,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers",
+            "description": "13. Player two answers question one. Sends POST {{baseUrl}}/sessions/{{sessionCode}}/answers."
           },
           "event": [
             {
@@ -2581,7 +2658,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers",
+            "description": "14. A duplicate answer is rejected. Sends POST {{baseUrl}}/sessions/{{sessionCode}}/answers."
           },
           "event": [
             {
@@ -2618,7 +2696,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}",
+            "description": "15. Skipping question two is rejected. Sends PATCH {{baseUrl}}/sessions/{{sessionCode}}."
           },
           "event": [
             {
@@ -2655,7 +2734,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}",
+            "description": "16. Advance to question 2. Sends PATCH {{baseUrl}}/sessions/{{sessionCode}}."
           },
           "event": [
             {
@@ -2674,7 +2754,8 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}/question"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/question",
+            "description": "17. Read question 2. Sends GET {{baseUrl}}/sessions/{{sessionCode}}/question."
           },
           "event": [
             {
@@ -2711,7 +2792,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers",
+            "description": "18. Player 1 answers question 2. Sends POST {{baseUrl}}/sessions/{{sessionCode}}/answers."
           },
           "event": [
             {
@@ -2748,7 +2830,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers",
+            "description": "19. Player 2 answers question 2. Sends POST {{baseUrl}}/sessions/{{sessionCode}}/answers."
           },
           "event": [
             {
@@ -2785,7 +2868,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}",
+            "description": "20. Advance to question 3. Sends PATCH {{baseUrl}}/sessions/{{sessionCode}}."
           },
           "event": [
             {
@@ -2804,7 +2888,8 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}/question"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/question",
+            "description": "21. Read question 3. Sends GET {{baseUrl}}/sessions/{{sessionCode}}/question."
           },
           "event": [
             {
@@ -2841,7 +2926,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers",
+            "description": "22. Player 1 answers question 3. Sends POST {{baseUrl}}/sessions/{{sessionCode}}/answers."
           },
           "event": [
             {
@@ -2878,7 +2964,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers",
+            "description": "23. Player 2 answers question 3. Sends POST {{baseUrl}}/sessions/{{sessionCode}}/answers."
           },
           "event": [
             {
@@ -2915,7 +3002,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}",
+            "description": "24. Advance to question 4. Sends PATCH {{baseUrl}}/sessions/{{sessionCode}}."
           },
           "event": [
             {
@@ -2934,7 +3022,8 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}/question"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/question",
+            "description": "25. Read question 4. Sends GET {{baseUrl}}/sessions/{{sessionCode}}/question."
           },
           "event": [
             {
@@ -2971,7 +3060,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers",
+            "description": "26. Player 1 answers question 4. Sends POST {{baseUrl}}/sessions/{{sessionCode}}/answers."
           },
           "event": [
             {
@@ -3008,7 +3098,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers",
+            "description": "27. Player 2 answers question 4. Sends POST {{baseUrl}}/sessions/{{sessionCode}}/answers."
           },
           "event": [
             {
@@ -3045,7 +3136,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}",
+            "description": "28. Advancing past the final question is rejected. Sends PATCH {{baseUrl}}/sessions/{{sessionCode}}."
           },
           "event": [
             {
@@ -3082,7 +3174,8 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}",
+            "description": "29. Close the completed game. Sends PATCH {{baseUrl}}/sessions/{{sessionCode}}."
           },
           "event": [
             {
@@ -3101,7 +3194,8 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/sessions/{{sessionCode}}/leaderboard?limit=10"
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/leaderboard?limit=10",
+            "description": "30. Read the leaderboard. Sends GET {{baseUrl}}/sessions/{{sessionCode}}/leaderboard?limit=10."
           },
           "event": [
             {
@@ -3125,7 +3219,8 @@
                 "value": "{{hubKey}}"
               }
             ],
-            "url": "{{baseUrl}}/results?since={{gameStartedAt}}"
+            "url": "{{baseUrl}}/results?since={{gameStartedAt}}",
+            "description": "31. Find the finished game in Hub results. Sends GET {{baseUrl}}/results?since={{gameStartedAt}}."
           },
           "event": [
             {

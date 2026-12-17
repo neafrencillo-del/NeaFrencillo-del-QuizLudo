@@ -169,3 +169,20 @@ persistent demo set.
 | npm run db:check | Counts the rows in every table |
 | npm run db:reset | Empties the database, rebuilds every table and reloads the seed data |
 | npm run check | Runs the same automatic check that GitHub runs after every push |
+
+## Automated tests
+
+Run `npm test` for the Jest unit and HTTP tests, or `npm run test:coverage` to
+include line coverage. Tests use a separate PostgreSQL database named
+`<DB_NAME>_test`; when `DATABASE_URL` is used, `_test` is appended to its
+database name too. The test setup refuses to wipe a database whose name does
+not end in `_test`.
+
+## Deployment
+
+`npm run start:render` applies pending migrations, creates the initial admin
+account if it does not exist, and starts the API. Configure `DATABASE_URL`,
+`JWT_SECRET`, `HUB_API_KEY`, `CORS_ORIGINS`, `ADMIN_SCHOOL_ID`, and
+`ADMIN_PASSWORD` in the hosting dashboard. Set `DB_SSL=true` when the database
+provider requires TLS. Only the configured CORS origins receive browser access;
+the Hub key still protects `/results` independently of CORS.

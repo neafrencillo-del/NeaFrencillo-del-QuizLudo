@@ -1,12 +1,13 @@
 // Loads .env once and fails fast when a required key is missing.
 require('dotenv').config({ quiet: true });
 
+const nodeEnv = process.env.NODE_ENV || 'development';
+const hasDatabaseUrl = Boolean(process.env.DATABASE_URL);
+const requiredDatabaseKeys = hasDatabaseUrl
+  ? []
+  : ['DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'];
 const REQUIRED = [
-  'DB_HOST',
-  'DB_PORT',
-  'DB_NAME',
-  'DB_USER',
-  'DB_PASSWORD',
+  ...requiredDatabaseKeys,
   'HUB_API_KEY',
   'JWT_SECRET',
   'CORS_ORIGINS',
@@ -20,8 +21,46 @@ if (missing.length > 0) {
   );
 }
 
+function forEnvironment(name) {
+  if (nodeEnv === 'test' && !name.endsWith('_test')) return `${name}_test`;
+  return name;
+}
+
+function databaseSettings() {
+  if (hasDatabaseUrl) {
+    let url;
+    try {
+      url = new URL(process.env.DATABASE_URL);
+    } catch (error) {
+      throw new Error(`DATABASE_URL is invalid: ${error.message}`);
+    }
+    if (!['postgres:', 'postgresql:'].includes(url.protocol)) {
+      throw new Error('DATABASE_URL must use the postgres or postgresql protocol.');
+    }
+    const name = decodeURIComponent(url.pathname.replace(/^\/+/, ''));
+    if (!name) throw new Error('DATABASE_URL must include a database name.');
+    return {
+      host: url.hostname,
+      port: Number(url.port) || 5432,
+      name: forEnvironment(name),
+      user: decodeURIComponent(url.username),
+      password: decodeURIComponent(url.password),
+      ssl: process.env.DB_SSL === 'true',
+    };
+  }
+
+  return {
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT),
+    name: forEnvironment(process.env.DB_NAME),
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    ssl: process.env.DB_SSL === 'true',
+  };
+}
+
 module.exports = {
-  nodeEnv: process.env.NODE_ENV || 'development',
+  nodeEnv,
   port: Number(process.env.PORT) || 3001,
   hubApiKey: process.env.HUB_API_KEY,
   jwt: {
@@ -30,11 +69,5 @@ module.exports = {
   },
   bcryptRounds: Number(process.env.BCRYPT_ROUNDS) || 10,
   corsOrigins: process.env.CORS_ORIGINS.split(',').map((origin) => origin.trim()).filter(Boolean),
-  db: {
-    host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT),
-    name: process.env.DB_NAME,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-  },
+  db: databaseSettings(),
 };

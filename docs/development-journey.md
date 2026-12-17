@@ -38,6 +38,15 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - What I would explain to a classmate: The answer score is calculated and incremented in the same transaction as the answer row; a unique constraint prevents duplicate answers, and equal scores use competition ranks such as 1, 2, 2, 4.
 
 ## M4 · Automated tests and server preparation
+- Dates worked: Dec 18, 2026
+- Goal: Add a test pyramid and prepare the API for a hosted PostgreSQL service.
+- What I built: Added unit and HTTP tests, Jest coverage scripts, a dedicated `_test` database, CORS and Helmet middleware, proxy awareness, DATABASE_URL/SSL support, and an idempotent first-admin bootstrap for Render.
+- Evidence: `npm test` passed 26 tests; `npm run test:coverage` passed with 66.02% line coverage. HTTP tests verify allowed and rejected origins and security headers; production-mode startup on the isolated test database returned healthy and accepted the bootstrapped admin login.
+- Problem I hit: A broad test cleanup could erase development data if test configuration reused the regular database name.
+- How I solved it: Test mode suffixes database names with `_test`, and the wipe helper refuses to run in test mode unless that suffix is present.
+- Decision I made and why: Hosted connection strings are parsed into Sequelize settings so the same migration CLI and API configuration work with local DB_* settings or DATABASE_URL; TLS is enabled only when DB_SSL=true.
+- Changes to my endpoint table: none; added middleware and test coverage without changing route contracts.
+- What I would explain to a classmate: Unit tests mock repositories to test service rules quickly; Supertest exercises the actual middleware-to-database path against a separate test database. CORS controls browser access, not server-to-server protection like the Hub key.
 
 ## M5 · API documentation and deployment
 

@@ -57,6 +57,15 @@ Base URL: `http://localhost:3001/api/v1`
 | GET | /health | Is the API up and can it reach the database? | 200 (503 when the database is down) |
 | GET | /game-info | Slug, name, group, developer, description, player limits, version | 200 |
 | GET | /results | Finished games, every player, and the top 3. Needs the `X-Hub-Key` header. Optional `?since=` | 200 (401 without the key) |
+| GET | /question-sets | List your sets (admins see all) | 200 |
+| POST | /question-sets | Create a question set | 201 |
+| GET | /question-sets/:id | Read a set you own | 200 |
+| PATCH | /question-sets/:id | Update a set you own | 200 |
+| DELETE | /question-sets/:id | Delete a set you own | 204 |
+
+Question-set endpoints require a seeded `HOST` or `ADMIN` account via the
+development-only `X-Demo-User` header. The ERD has no public visibility field,
+so hosts only see their own sets; admins can see all sets.
 
 ## What "completed" means in my game
 
@@ -77,7 +86,15 @@ that session's question set, whether those answers were right or wrong.
 
 `npm run db:seed` inserts fictional rows for every table, including player
 accounts and a closed game with three players who answered every question and
-one player who left early. The demo school IDs use the `2099` prefix.
+one player who left early. It also creates two host accounts; use
+`X-Demo-User: 20990005` or `X-Demo-User: 20990006` for host requests. The demo
+school IDs use the `2099` prefix.
+
+Import `postman/Quiz-Ludo-API-Week-11.postman_collection.json` into Postman to
+run the question-set CRUD and validation cases. Run the create request first;
+it saves the created set ID for the later requests. The final DELETE test
+switches `setId` to the persistent demo set so the read request still works
+after a complete collection run.
 
 ## Database scripts
 

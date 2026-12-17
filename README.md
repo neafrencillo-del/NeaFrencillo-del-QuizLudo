@@ -71,6 +71,13 @@ Base URL: `http://localhost:3001/api/v1`
 - `session_players`
 - `answers`
 
+## Demo seed data
+
+`npm run db:seed` inserts fictional rows for every table, including a closed game
+with three players who answered every question and one player who left early.
+The schema has no `ended_at` column, so the demo end time is included in the
+closed session's `last_event` JSON.
+
 ## Database scripts
 
 | Command | What it does |

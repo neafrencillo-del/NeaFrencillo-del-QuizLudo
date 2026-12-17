@@ -19,14 +19,23 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - Dates worked: Dec 18, 2026
 - Goal: Build a searchable, paginated question bank with safe nested edits and cover uploads.
 - What I built: Added pagination and allow-listed sorting/search, nested question and choice endpoints, set-freeze rules, and PNG/JPEG cover uploads.
-- Evidence: Week 13 question-bank Postman requests and focused API checks passed.
-- Problem I hit: Existing questions store choices as JSON text and the correct choice as an index, rather than a separate choices table.
-- How I solved it: Accepted choice objects at the API boundary, validated exactly one correct choice, then stored the ordered text array and server-calculated index in the existing columns.
+- Evidence: Week 13 question-bank Postman requests and focused API checks passed, including publicly serving an uploaded cover when the fresh-database checker overrides the API base URL.
+- Problem I hit: Existing questions store choices as JSON text and the correct choice as an index, rather than a separate choices table. The cover check also used the saved Postman base URL instead of the checker's runtime override.
+- How I solved it: Accepted choice objects at the API boundary, validated exactly one correct choice, then stored the ordered text array and server-calculated index in the existing columns. Built the public cover URL from Postman's resolved `baseUrl` so it uses the active test server.
 - Decision I made and why: A set becomes immutable once referenced by a game, so historical sessions keep the content they were created to use.
 - Changes to my design set: added nullable `cover_url` to `question_sets`.
 - What I would explain to a classmate: Sort columns must come from an allow-list, while search values stay bound parameters; database transactions keep nested changes all-or-nothing.
 
 ## M3 · Gameplay
+- Dates worked: Dec 18, 2026
+- Goal: Make question timing, answer validation, scoring, and rankings server-authoritative.
+- What I built: Added a per-question timer, current-question and answer endpoints, atomic scoring, duplicate-answer protection, and a completed-aware leaderboard.
+- Evidence: Scoring/rank Jest tests and the whole-game Postman flow pass.
+- Problem I hit: This schema stores choices as an ordered JSON array, not as rows with separate choice IDs.
+- How I solved it: Defined `choice_id` as the zero-based position in that array; clients submit only the question and choice IDs while the server measures time and calculates correctness and points.
+- Decision I made and why: A correct answer earns `round(1000 × (1 − elapsed_ms / (2 × time_limit_ms)))`; wrong or late answers earn zero. Missing timers use a documented 20-second default.
+- Changes to my endpoint table: Added `GET /sessions/:code/question`, `POST /sessions/:code/answers`, and `GET /sessions/:code/leaderboard`; extended `PATCH /sessions/:code` to advance only one position. No endpoints were dropped. Kept `current_question_index` in responses for compatibility and added `current_position`.
+- What I would explain to a classmate: The answer score is calculated and incremented in the same transaction as the answer row; a unique constraint prevents duplicate answers, and equal scores use competition ranks such as 1, 2, 2, 4.
 
 ## M4 · Automated tests and server preparation
 

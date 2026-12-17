@@ -1,4 +1,4 @@
-const { body, param } = require('express-validator');
+const { body, param, query } = require('express-validator');
 
 const codeParam = param('code')
   .matches(/^[1-9][0-9]{5}$/)
@@ -14,8 +14,19 @@ const createRules = [
 const statusRules = [
   codeParam,
   body('status')
-    .exists().withMessage('status is required.').bail()
+    .optional({ values: 'undefined' })
     .isIn(['RUNNING', 'CLOSED']).withMessage('status must be RUNNING or CLOSED.'),
+  body('current_position')
+    .optional({ values: 'undefined' })
+    .isInt({ min: 1 }).withMessage('current_position must be a positive whole number.')
+    .toInt(),
+  body().custom((_, { req }) => {
+    const keys = Object.keys(req.body || {});
+    if (keys.length !== 1 || !['status', 'current_position'].includes(keys[0])) {
+      throw new Error('Send exactly one of status or current_position.');
+    }
+    return true;
+  }),
 ];
 
 const joinRules = [
@@ -27,4 +38,12 @@ const joinRules = [
     .isLength({ min: 2, max: 24 }).withMessage('nickname must be 2 to 24 characters long.'),
 ];
 
-module.exports = { codeParam, createRules, statusRules, joinRules };
+const leaderboardRules = [
+  codeParam,
+  query('limit')
+    .optional()
+    .isInt({ min: 1, max: 50 }).withMessage('limit must be from 1 to 50.')
+    .toInt(),
+];
+
+module.exports = { codeParam, createRules, statusRules, joinRules, leaderboardRules };

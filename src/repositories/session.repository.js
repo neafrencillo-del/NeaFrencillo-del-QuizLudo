@@ -7,8 +7,11 @@ function findByCode(code, transaction) {
   });
 }
 
-function findHostByUserId(userId) {
-  return Host.findOne({ where: { user_id: userId } });
+function findHostByUserId(userId, transaction) {
+  return Host.findOne({
+    where: { user_id: userId },
+    ...(transaction ? { transaction } : {}),
+  });
 }
 
 function create(data, transaction) {

@@ -25,6 +25,11 @@ module.exports = {
     code: 'SEAT_ALREADY_TAKEN',
     message: 'This account already has a seat in that game.',
   },
+  uq_answers_session_player_question: {
+    status: 409,
+    code: 'ANSWER_ALREADY_SUBMITTED',
+    message: 'This player has already answered that question.',
+  },
   sessions_question_set_id_fkey: {
     status: 409,
     code: 'QUESTION_SET_IN_USE',

@@ -3,16 +3,17 @@
 # (the check needs at least 15 operations, each with a summary and its responses).
 openapi: 3.0.3
 info:
-  title: CHANGE_ME Your Game API
+  title: Quiz Ludo API
   version: 1.0.0
   description: >
-    CHANGE_ME: one paragraph about your game. Implements Hub Contract v1.3. Every error answers { "error": { "code",
+    Quiz Ludo combines timed quiz questions with classic Ludo gameplay. This API manages question sets, game sessions,
+    server-scored answers, and leaderboards. It implements Hub Contract v1.3. Every error answers { "error": { "code",
     "message" } }.
 
 
     Log in with POST /auth/login, then click Authorize and paste the token.
   contact:
-    name: CHANGE_ME your name (your GitHub username)
+    name: Nea Frencillo (neafrencillo-del)
 servers:
   - url: /api/v1
     description: This server
@@ -22,6 +23,8 @@ tags:
   - name: Accounts
   - name: Question bank
     description: Host-owned question sets, their nested questions, and cover images
+  - name: Gameplay
+    description: Timed questions, server-scored answers, and session leaderboards
 components:
   securitySchemes:
     bearerAuth:
@@ -142,6 +145,110 @@ components:
         pages:
           type: integer
           example: 3
+    Session:
+      type: object
+      required: [code, status, question_set_id, current_question_index, current_position, created_at]
+      properties:
+        code:
+          type: string
+          pattern: "^[1-9][0-9]{5}$"
+        status:
+          type: string
+          enum: [LOBBY, RUNNING, CLOSED]
+        question_set_id:
+          type: integer
+        current_question_index:
+          type: integer
+        current_position:
+          type: integer
+          description: One-based current question position (0 before the game starts).
+        question_started_at:
+          type: string
+          format: date-time
+          nullable: true
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        ended_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+    CurrentQuestion:
+      type: object
+      required: [session_code, current_position, question_id, question_text, choices, time_limit_sec, question_started_at]
+      properties:
+        session_code:
+          type: string
+        current_position:
+          type: integer
+        question_id:
+          type: integer
+        question_text:
+          type: string
+        choices:
+          type: array
+          items:
+            type: object
+            required: [choice_id, text]
+            properties:
+              choice_id:
+                type: integer
+                minimum: 0
+                description: Zero-based position in the question's ordered choices array.
+              text:
+                type: string
+        time_limit_sec:
+          type: integer
+        question_started_at:
+          type: string
+          format: date-time
+    SubmittedAnswer:
+      type: object
+      required: [question_id, choice_id, is_correct, response_time_ms, points_awarded, total_score]
+      properties:
+        question_id:
+          type: integer
+        choice_id:
+          type: integer
+          minimum: 0
+        is_correct:
+          type: boolean
+        response_time_ms:
+          type: integer
+          minimum: 0
+        points_awarded:
+          type: integer
+          minimum: 0
+        total_score:
+          type: integer
+          minimum: 0
+    Leaderboard:
+      type: object
+      required: [session_code, players]
+      properties:
+        session_code:
+          type: string
+        players:
+          type: array
+          items:
+            type: object
+            required: [player_id, nickname, score, rank, completed]
+            properties:
+              player_id:
+                type: integer
+              nickname:
+                type: string
+              score:
+                type: integer
+              rank:
+                type: integer
+                minimum: 1
+              completed:
+                type: boolean
 paths:
   /health:
     get:
@@ -173,13 +280,13 @@ paths:
           content:
             application/json:
               example:
-                slug: your-game-slug
-                name: Your Game
-                team: Your group (3-1)
-                developer: your-github-username
-                description: One sentence.
-                min_players: 2
-                max_players: 60
+                slug: quiz-ludo
+                name: Quiz Ludo
+                team: Group-10 (3-1)
+                developer: neafrencillo-del
+                description: Players answer quiz questions to earn dice rolls and race two tokens around a Ludo board.
+                min_players: 1
+                max_players: 4
                 version: 1.0.0
   /results:
     get:
@@ -696,3 +803,170 @@ paths:
           $ref: "#/components/responses/Conflict"
         "413":
           description: The upload exceeds 1 MB
+  /sessions/{code}:
+    parameters:
+      - name: code
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: "^[1-9][0-9]{5}$"
+    get:
+      tags:
+        - Gameplay
+      summary: Read a session by its six-digit code
+      responses:
+        "200":
+          description: The current session state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags:
+        - Gameplay
+      summary: Start or close a game, or advance to the next question
+      description: A host or admin may send exactly one of status or current_position. RUNNING starts position 1 and its timer.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                  required: [status]
+                  properties:
+                    status:
+                      type: string
+                      enum: [RUNNING, CLOSED]
+                - type: object
+                  required: [current_position]
+                  properties:
+                    current_position:
+                      type: integer
+                      minimum: 1
+      responses:
+        "200":
+          description: Updated session state, including current_position and question_started_at
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: NOT_NEXT_QUESTION, NO_MORE_QUESTIONS, or an invalid status change
+  /sessions/{code}/question:
+    get:
+      tags:
+        - Gameplay
+      summary: Read the current question and choices without its answer key
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[1-9][0-9]{5}$"
+      responses:
+        "200":
+          description: Current question; each choice has a zero-based choice_id and text
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentQuestion"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The game is not running or no current question exists
+  /sessions/{code}/answers:
+    post:
+      tags:
+        - Gameplay
+      summary: Submit one answer for the current question
+      description: The server measures elapsed time and calculates correctness and score. choice_id is the choice's zero-based array position.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[1-9][0-9]{5}$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question_id, choice_id]
+              additionalProperties: false
+              properties:
+                question_id:
+                  type: integer
+                  minimum: 1
+                choice_id:
+                  type: integer
+                  minimum: 0
+      responses:
+        "201":
+          description: Answer recorded with server-calculated correctness, response time, and points
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubmittedAnswer"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: GAME_NOT_RUNNING, NOT_CURRENT_QUESTION, or ANSWER_ALREADY_SUBMITTED
+  /sessions/{code}/leaderboard:
+    get:
+      tags:
+        - Gameplay
+      summary: Read ranked scores and completion status
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[1-9][0-9]{5}$"
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+      responses:
+        "200":
+          description: Players ordered by score with competition ranks
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Leaderboard"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"

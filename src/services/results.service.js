@@ -1,20 +1,18 @@
 // Hub Contract rule 7: builds the results of finished games in the shared format.
 // You do NOT need to change this file. Your work is in results.repository.js.
 const resultsRepository = require('../repositories/results.repository');
+const competitionRanks = require('../utils/competition-ranks');
 
-// Ranks completed players by score. Equal scores share a rank: 1, 1, 3 ...
+// Ranks completed players by score. Equal scores share a rank: 1, 2, 2, 4 ...
 function rankPlayers(players) {
   const sorted = [...players].sort((a, b) => b.score - a.score || a.nickname.localeCompare(b.nickname));
-  let rank = 0;
-  let previous = null;
-  let seen = 0;
+  const completedRanks = competitionRanks(sorted.filter((player) => player.completed));
+  let completedIndex = 0;
   return sorted.map((player) => {
-    if (player.completed) {
-      seen += 1;
-      if (player.score !== previous) rank = seen;
-      previous = player.score;
-    }
-    return { ...player, rank: player.completed ? rank : null };
+    if (!player.completed) return { ...player, rank: null };
+    const rank = completedRanks[completedIndex];
+    completedIndex += 1;
+    return { ...player, rank };
   });
 }
 

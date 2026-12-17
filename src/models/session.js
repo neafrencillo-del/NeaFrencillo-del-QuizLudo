@@ -10,6 +10,7 @@ module.exports = (sequelize, DataTypes) =>
       started_at: { type: DataTypes.DATE, allowNull: true },
       ended_at: { type: DataTypes.DATE, allowNull: true },
       current_question_index: { type: DataTypes.INTEGER, allowNull: true },
+      question_started_at: { type: DataTypes.DATE, allowNull: true },
       q_started_at: { type: DataTypes.DOUBLE, allowNull: true },
       round_winner: { type: DataTypes.INTEGER, allowNull: true },
       roll_pending: { type: DataTypes.INTEGER, allowNull: true },

@@ -65,11 +65,16 @@ Base URL: `http://localhost:3001/api/v1`
 | GET | /auth/me | Any authenticated account | Read the account in the bearer token | 200 |
 | GET | /users | ADMIN | List accounts without password hashes | 200 |
 | PATCH | /users/:id/role | ADMIN | Change another account's role | 200 (409 for self-change) |
-| GET | /question-sets | HOST or ADMIN | List your sets (admins see all) | 200 |
+| GET | /question-sets | HOST or ADMIN | List your sets (admins see all); supports `page`, `limit`, `sort`, `order`, and `q` | 200 |
 | POST | /question-sets | HOST or ADMIN | Create a question set | 201 |
-| GET | /question-sets/:id | Owning HOST or ADMIN | Read a set | 200 |
-| PATCH | /question-sets/:id | Owning HOST or ADMIN | Update a set | 200 |
-| DELETE | /question-sets/:id | Owning HOST or ADMIN | Delete a set | 204 |
+| GET | /question-sets/:id | Owning HOST or ADMIN | Read a set; `?include=questions` loads its questions | 200 |
+| PATCH | /question-sets/:id | Owning HOST or ADMIN | Update a set until a game uses it | 200 (409 when frozen) |
+| DELETE | /question-sets/:id | Owning HOST or ADMIN | Delete an unused set | 204 (409 when frozen) |
+| GET | /question-sets/:id/questions | Owning HOST or ADMIN | List questions with pagination and optional `q` search | 200 |
+| POST | /question-sets/:id/questions | Owning HOST or ADMIN | Add a question and its choices atomically | 201 |
+| PATCH | /question-sets/:id/questions/:questionId | Owning HOST or ADMIN | Update an unused question | 200 (409 when frozen) |
+| DELETE | /question-sets/:id/questions/:questionId | Owning HOST or ADMIN | Delete an unused question | 204 (409 when frozen) |
+| PUT | /question-sets/:id/cover | Owning HOST or ADMIN | Upload a PNG/JPEG cover (max 1 MB) | 200 |
 | POST | /sessions | Owning HOST or ADMIN | Create a lobby for a question set | 201 |
 | GET | /sessions/:code | Anyone with the six-digit code | Read a session | 200 |
 | PATCH | /sessions/:code | Session's HOST or ADMIN | Move a session to an allowed status | 200 |
@@ -80,6 +85,12 @@ Register and log in to receive a bearer token. Protected endpoints require
 `Authorization: Bearer <token>`; question-set endpoints require a `HOST` or
 `ADMIN` account. The ERD has no public visibility field, so hosts only see their
 own sets and admins can see all sets.
+
+List responses use `{ "data": [...], "meta": { "page", "limit", "total", "pages" } }`.
+Question creation accepts `choices` as objects containing `text` and `is_correct`;
+the API requires exactly one correct option and derives its stored index. Questions
+and their choices are created in one transaction. Once a game references a question
+set, its content and metadata are frozen. Uploaded covers are served from `/uploads`.
 
 ## What "completed" means in my game
 
@@ -112,7 +123,7 @@ the existing seat and score. Only nicknames and scores are returned by the
 player-list endpoint.
 
 Import `postman/Quiz-Ludo-API-Week-11.postman_collection.json` into Postman for
-login, accounts, question-set CRUD, and sessions. Run the "Log in (run this
+login, accounts, the question bank, and sessions. Run the "Log in (run this
 folder first)" folder before the other folders; it saves bearer tokens for the
 demo accounts. The final question-set DELETE switches `setId` back to the
 persistent demo set.

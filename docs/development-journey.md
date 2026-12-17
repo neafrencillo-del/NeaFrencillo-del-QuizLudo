@@ -16,6 +16,15 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - What I would explain to a classmate: Authentication proves who logged in; authorization checks what that account may do. A JWT is signed, not encrypted, and passwords are stored as slow bcrypt hashes.
 
 ## M2 · The question bank
+- Dates worked: Dec 18, 2026
+- Goal: Build a searchable, paginated question bank with safe nested edits and cover uploads.
+- What I built: Added pagination and allow-listed sorting/search, nested question and choice endpoints, set-freeze rules, and PNG/JPEG cover uploads.
+- Evidence: Week 13 question-bank Postman requests and focused API checks passed.
+- Problem I hit: Existing questions store choices as JSON text and the correct choice as an index, rather than a separate choices table.
+- How I solved it: Accepted choice objects at the API boundary, validated exactly one correct choice, then stored the ordered text array and server-calculated index in the existing columns.
+- Decision I made and why: A set becomes immutable once referenced by a game, so historical sessions keep the content they were created to use.
+- Changes to my design set: added nullable `cover_url` to `question_sets`.
+- What I would explain to a classmate: Sort columns must come from an allow-list, while search values stay bound parameters; database transactions keep nested changes all-or-nothing.
 
 ## M3 · Gameplay
 

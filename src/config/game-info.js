@@ -3,11 +3,11 @@
 const pkg = require('../../package.json');
 
 module.exports = {
-  slug: 'CHANGE_ME',            // your group's game, lower case with hyphens, for example shelf-climb
-  name: 'CHANGE_ME',            // the name players will see
-  team: 'CHANGE_ME',            // your group's name and section, for example Bookworms (3-1)
-  developer: 'CHANGE_ME',       // YOUR GitHub username: this build is yours
-  description: 'CHANGE_ME',     // one sentence about how the game is played
+  slug: 'quiz-ludo',            // your group's game, lower case with hyphens, for example shelf-climb
+  name: 'Quiz Ludo',            // the name players will see
+  team: 'Team-10',            // your group's name and section, for example Bookworms (3-1)
+  developer: 'neafrencillo-del',       // YOUR GitHub username: this build is yours
+  description: 'Quiz Ludo is an interactive web-based multiplayer educational game combining trivia speed races with classic board-game mechanics.',     // one sentence about how the game is played
   min_players: 1,               // change to the limits your game is designed for
   max_players: 30,
   version: pkg.version,         // read from package.json, do not edit here

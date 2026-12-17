@@ -272,7 +272,7 @@ paths:
                   example: 2099-0001
                 password:
                   type: string
-                  example: Aklat-Demo-2026
+                  example: "QuizLudoDemo2026!"
       responses:
         "200":
           description: Logged in

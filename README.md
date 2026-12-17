@@ -1,5 +1,10 @@
 # [Quiz-Ludo] API
 
+[![CS 313 check](https://github.com/neafrencillo-del/NeaFrencillo-del-QuizLudo/actions/workflows/check.yml/badge.svg)](https://github.com/neafrencillo-del/NeaFrencillo-del-QuizLudo/actions/workflows/check.yml)
+
+Live API: https://quiz-ludo-neafrencillo.onrender.com/api/v1
+API docs: https://quiz-ludo-neafrencillo.onrender.com/api/v1/docs/
+
 Backend API for **[Quiz-Ludo]**, a tournament game for the SorSU Bulan Campus library.
 CS 313 Software Engineering 1, A.Y. 2026-2027.
 
@@ -65,7 +70,7 @@ npm run dev
 | JWT_EXPIRES_IN | 1h | Login-token lifetime |
 | CORS_ORIGINS | http://localhost:5173 | Allowed browser origins |
 
-## Endpoints (Hub Contract v1.2)
+## Endpoints (Hub Contract v1.3)
 
 Base URL: `http://localhost:3001/api/v1`
 
@@ -159,6 +164,13 @@ folder first)" folder before the other folders; it saves bearer tokens for the
 demo accounts. The final question-set DELETE switches `setId` back to the
 persistent demo set.
 
+The cover-upload requests use files in `postman/fixtures`. Postman resolves
+those relative paths from its configured working directory, which defaults to
+`Postman/files` and is separate from this repository. Set Postman's working
+directory to the repository root, or select the fixture from this repository
+in the file picker. Keep the collection path relative rather than saving a
+machine-specific absolute path.
+
 ## Database scripts
 
 | Command | What it does |
@@ -186,3 +198,21 @@ account if it does not exist, and starts the API. Configure `DATABASE_URL`,
 `ADMIN_PASSWORD` in the hosting dashboard. Set `DB_SSL=true` when the database
 provider requires TLS. Only the configured CORS origins receive browser access;
 the Hub key still protects `/results` independently of CORS.
+
+The deployed service is available at
+[`https://quiz-ludo-neafrencillo.onrender.com/api/v1`](https://quiz-ludo-neafrencillo.onrender.com/api/v1),
+with interactive documentation at
+[`/api/v1/docs/`](https://quiz-ludo-neafrencillo.onrender.com/api/v1/docs/).
+The live database starts without demo seed rows. Sign in through Swagger UI as
+the configured admin, register a host and two player accounts, then promote the
+host with `PATCH /users/{id}/role`. The host can create a question set and its
+questions, then create a session; have both players join, start the game,
+answer each question, and close it. Read finished games from `/results` using
+the live Hub key. Render's free service may sleep when idle, its local
+filesystem is not persistent, and the free database has a limited lifetime.
+
+For Postman, import `postman/Quiz-Ludo-Render.postman_environment.json` and
+select the **Render** environment. Set `hubKey` to the live Hub key in Postman
+without saving it into the collection or repository. The collection's demo
+login folder is for the seeded local database; for live API access, sign in
+through Swagger UI with the configured admin credentials.
